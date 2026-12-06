@@ -1,26 +1,218 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Colours are real CSS variables, so each operator's Settings can recolour the dashboard. */
+@theme {
+  --color-brand: #f97316;
+  --color-brand-dark: #c2410c;
+  --color-brand-light: #fff4ec;
+  --color-ink: #1c1917;
+  --color-navy: #18264f;
+  --color-navy-2: #22356b;
+  --color-navy-deep: #111c3d;
+  --color-gold: #e9a23b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  font-feature-settings: "tnum" 1; /* tabular numbers line up in tables */
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand) 30%, white);
+}
+
+/* Shared form + button styles, so every page looks the same */
+@utility input {
+  @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-stone-400 focus:border-stone-900;
+}
+
+@utility label {
+  @apply mb-1 block text-[13px] font-medium text-stone-700;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+
+@utility btn-dark {
+  @apply btn bg-navy text-white hover:bg-navy-2;
+}
+
+@utility btn-outline {
+  @apply btn border border-stone-300 bg-white text-stone-800 hover:bg-stone-50;
+}
+
+@utility btn-ghost {
+  @apply btn text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+}
+
+@utility lift {
+  @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(24,38,79,0.45)];
+}
+
+@utility panel {
+  @apply rounded-xl border border-stone-200/70 bg-white shadow-[0_6px_20px_-12px_rgba(24,38,79,0.25)];
+}
+
+@utility eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500;
+}
+
+
+/* FullCalendar: match the app (plain, stone + orange) */
+.bookie-calendar {
+  --fc-classic-button: #ffffff;
+  --fc-classic-button-border: #d6d3d1;
+  --fc-classic-button-strong: #e7e5e4;
+  --fc-classic-button-strong-border: #a8a29e;
+  --fc-classic-button-outline: #1c191740;
+  --fc-classic-button-foreground: #1c1917;
+  --fc-classic-today: #eef1f6;
+  --fc-classic-now: #f97316;
+  --fc-classic-border: #e7e5e4;
+  --fc-classic-foreground: #1c1917;
+  --fc-classic-background: #ffffff;
+  --fc-classic-faint: #0000000a;
+  --fc-classic-muted: #00000014;
+  --fc-classic-muted-foreground: #78716c;
+  --fc-classic-faint-foreground: #a8a29e;
+  font-size: 13px;
+}
+
+/* ---- Phone demo (/phone) ---- */
+.chat-wallpaper {
+  background-color: #efe7dd;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(249, 115, 22, 0.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(120, 90, 60, 0.07) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 40% 85%, rgba(120, 90, 60, 0.05) 0 2px, transparent 3px);
+  background-size: 46px 46px, 38px 38px, 58px 58px;
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bubble-in {
+  animation: bubble-in 0.22s ease-out both;
+}
+
+/* ---- Dashboard motion (small and quick; turned off for people who prefer less motion) ---- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+.stagger > * {
+  animation: fade-up 0.4s ease-out both;
+}
+.stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.stagger > *:nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toast-in {
+  animation: toast-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.sheet-up {
+  animation: sheet-up 0.25s ease-out both;
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.grow-up {
+  transform-origin: bottom;
+  animation: grow-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Phone demo opened on a real phone: drop the fake frame and fill the screen */
+@media (max-width: 500px) {
+  .phone-shell {
+    position: fixed !important;
+    inset: 0;
+    z-index: 40;
+    width: 100% !important;
+    height: 100dvh !important;
+  }
+  .phone-shell > span {
+    display: none;
+  }
+  .phone-frame {
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .phone-screen {
+    border-radius: 0 !important;
+  }
+}
+
+/* Room for the phone's home bar under the bottom navigation */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .stagger > *,
+  .toast-in,
+  .sheet-up,
+  .grow-up,
+  .bubble-in {
+    animation: none !important;
+  }
 }
