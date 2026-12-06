@@ -47,7 +47,7 @@ export function AddCustomer({ className = "btn-primary" }: { className?: string 
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="font-semibold">Add a customer</h3>
-                <p className="text-sm text-stone-500">For walk-ins and phone calls. Then you can message them from Chats.</p>
+                <p className="text-sm text-stone-500">A walk-in, a phone call, or you playing the customer in a demo. Their chat opens right away.</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="text-sm text-stone-500 hover:text-ink">
                 Close
@@ -59,8 +59,9 @@ export function AddCustomer({ className = "btn-primary" }: { className?: string 
                 <input id="ac-name" className="input" required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Neha Sharma" autoFocus />
               </div>
               <div>
-                <label className="label" htmlFor="ac-phone">WhatsApp number</label>
-                <input id="ac-phone" className="input" required inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98765 43210 or +91 98765 43210" />
+                <label className="label" htmlFor="ac-phone">WhatsApp number <span className="font-normal text-stone-400">(optional)</span></label>
+                <input id="ac-phone" className="input" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98765 43210, or leave blank / XXX for a demo" />
+                <p className="mt-1 text-[11.5px] text-stone-500">Just testing? Type anything, even XXX. Bookie gives them a demo number.</p>
               </div>
               <div>
                 <label className="label" htmlFor="ac-lang">Language</label>

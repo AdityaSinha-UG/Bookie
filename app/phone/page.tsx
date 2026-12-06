@@ -9,8 +9,10 @@ import { PhoneSim } from "./PhoneSim";
 
 export const metadata: Metadata = { title: "Bookie · Phone demo" };
 
-export default async function PhonePage() {
+export default async function PhonePage({ searchParams }: { searchParams: Promise<{ phone?: string }> }) {
   await connection();
-  const { data } = await supabase().from("customers").select("phone, name").order("created_at", { ascending: true }).limit(30);
-  return <PhoneSim customers={data ?? []} />;
+  const { phone } = await searchParams;
+  const { data } = await supabase().from("customers").select("phone, name").order("created_at", { ascending: true }).limit(300);
+  const start = phone?.replace(/[^\d]/g, "") || undefined;
+  return <PhoneSim customers={data ?? []} startPhone={start} />;
 }

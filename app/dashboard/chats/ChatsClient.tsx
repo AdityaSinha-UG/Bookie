@@ -197,8 +197,29 @@ function Thread({
     }
   }, [messages]);
 
+  async function clearChat(ask = true) {
+    if (ask && !window.confirm(`Clear the chat with ${name}? Bookie also forgets their mood, haggling and perks, so the demo starts fresh. Bookings stay.`)) return;
+    setSending(true);
+    setStatus(null);
+    try {
+      const res = await fetch(`/api/chats/${id}/clear`, { method: "POST" });
+      const json = await readJson(res);
+      if (!res.ok) throw new Error(json.error ?? "Couldn't clear the chat");
+      setText("");
+      lastCount.current = 0;
+      setStatus({ kind: "ok", text: "Chat cleared. Bookie will treat them like a brand-new customer." });
+      await load();
+      onChanged();
+    } catch (e) {
+      setStatus({ kind: "error", text: e instanceof Error ? e.message : "Couldn't clear the chat" });
+    } finally {
+      setSending(false);
+    }
+  }
+
   async function send() {
     if (!text.trim()) return;
+    if (/^\s*\/clear\s*$/i.test(text)) return clearChat(false);
     setSending(true);
     setStatus(null);
     try {
@@ -243,6 +264,26 @@ function Thread({
           <span className="block truncate text-sm font-semibold">{name}</span>
           <span className="block truncate font-mono text-[11.5px] text-stone-500">{customer ? `+${customer.phone}` : ""}</span>
         </span>
+        {customer && (
+          <a
+            href={`/phone?phone=${customer.phone}`}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold text-navy hover:bg-stone-100 sm:inline-block"
+            title="Open the phone demo as this customer"
+          >
+            📱 Be this customer
+          </a>
+        )}
+        <button
+          onClick={() => clearChat()}
+          disabled={sending}
+          aria-label="Clear chat"
+          title="Clear this chat and Bookie's memory of this customer (bookings stay). You can also type /clear."
+          className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+        >
+          🧹<span className="hidden sm:inline"> Clear</span>
+        </button>
         <button
           onClick={toggleMode}
           className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${mode === "human" ? "bg-amber-100 text-amber-900 hover:bg-amber-200" : "bg-green-50 text-green-800 hover:bg-green-100"}`}
@@ -303,7 +344,7 @@ function Thread({
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11.5px] text-stone-400">
-            {mode === "human" ? "Bookie is paused for this chat. Only you reply." : "Bookie keeps replying after your message and knows what you said."}
+            {mode === "human" ? "Bookie is paused for this chat. Only you reply." : "Bookie keeps replying after your message and knows what you said."} Type /clear to start over.
           </p>
           <button onClick={send} disabled={sending || !text.trim()} className="btn-primary">
             {sending ? "Sending…" : "Send to customer"}

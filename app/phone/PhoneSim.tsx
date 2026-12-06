@@ -76,8 +76,8 @@ const SUGGESTIONS = [
   "Mujhe Everest jana hai bina training",
 ];
 
-export function PhoneSim({ customers }: { customers: { phone: string; name: string | null }[] }) {
-  const [phone, setPhone] = useState(customers[0]?.phone ?? "919000000099");
+export function PhoneSim({ customers, startPhone }: { customers: { phone: string; name: string | null }[]; startPhone?: string }) {
+  const [phone, setPhone] = useState(startPhone ?? customers[0]?.phone ?? "919000000099");
   const [screen, setScreen] = useState<string>("list"); // "list" | "bookie" | dummy chat id
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -160,6 +160,24 @@ export function PhoneSim({ customers }: { customers: { phone: string; name: stri
     const body = message.trim();
     if (!body || typing) return;
     setText("");
+    if (/^\/clear$/i.test(body)) {
+      // Start this customer's chat over (server wipes the chat and Bookie's memory of them).
+      setTyping(true);
+      try {
+        const res = await fetch("/api/simulate/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, message: "/clear" }) });
+        if (!res.ok) throw new Error((await readJson(res)).error ?? `Error ${res.status}`);
+        setMessages([]);
+        setBanner(null);
+        setSeen(0);
+        lastCount.current = 0;
+        await load();
+      } catch (e) {
+        setLoadError(e instanceof Error ? e.message : "Couldn't clear the chat");
+      } finally {
+        setTyping(false);
+      }
+      return;
+    }
     setTyping(true);
     const tmp: Msg = { id: `tmp-${Date.now()}`, role: "user", content: body, created_at: new Date().toISOString() };
     setMessages((m) => [...m.filter((x) => !x.failed), tmp]);
@@ -182,6 +200,11 @@ export function PhoneSim({ customers }: { customers: { phone: string; name: stri
     } finally {
       setTyping(false);
     }
+  }
+
+  async function clearChat() {
+    if (!window.confirm(`Clear ${me}'s chat? Bookie also forgets their mood, haggling and perks. Bookings stay.`)) return;
+    await send("/clear");
   }
 
   const last = [...messages].reverse().find((m) => !m.failed);
@@ -333,8 +356,15 @@ export function PhoneSim({ customers }: { customers: { phone: string; name: stri
               </option>
             ))}
             {!customers.some((c) => c.phone === "919000000099") && <option value="919000000099">New customer (+919000000099)</option>}
+            {startPhone && !customers.some((c) => c.phone === startPhone) && startPhone !== "919000000099" && <option value={startPhone}>New customer (+{startPhone})</option>}
           </select>
-          <p className="mt-1 text-xs text-stone-500">Now chatting as {me}.</p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-xs text-stone-500">Now chatting as {me}.</p>
+            <button type="button" onClick={clearChat} disabled={typing} className="shrink-0 text-xs font-medium text-red-700 hover:underline disabled:opacity-50">
+              🧹 Clear this chat
+            </button>
+          </div>
+          <p className="mt-1 text-[11.5px] text-stone-400">Tip: type /clear in the chat to start over. Bookie forgets this customer too; bookings stay.</p>
         </div>
 
         <div className="panel p-4 text-[13px] leading-relaxed text-stone-600">

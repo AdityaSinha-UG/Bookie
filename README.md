@@ -172,3 +172,9 @@ Tip: if WhatsApp acts up on stage, run the same script in the **Phone demo** (`/
 - `supabase/schema.sql` + `seed.sql`, `scripts/reset-demo.ts` (`npm run reset`).
 
 Never commit `.env.local`.
+
+## v7.4: Clear chat, Reset demo, Add customer
+
+- **Clear one chat:** in Chats, press 🧹 Clear in the chat header, or type `/clear` in the message box. In the phone demo, type `/clear` or press "Clear this chat". The messages go, and Bookie forgets that customer's mood, haggle count, perks and memory summary. Bookings stay.
+- **Reset demo:** the 🧹 Reset demo button on the Chats page clears every chat for your customers and new leads.
+- **Add customer:** on Today, Customers and Chats. The number is optional: type anything (even `XXX`) and a demo number is made up. The chat opens right away, and "📱 Be this customer" opens the phone demo as that person.

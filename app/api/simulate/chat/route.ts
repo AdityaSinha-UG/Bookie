@@ -7,10 +7,18 @@ import { getChatMode, getOrCreateCustomer } from "@/lib/customers";
 import { runBookie } from "@/lib/llm";
 import { supabase } from "@/lib/supabase";
 import { hasV6Columns } from "@/lib/dbUpgrade";
+import { clearCustomerChat, isClearCommand } from "@/lib/clearChat";
 
 async function handlePOST(req: NextRequest) {
   const { phone, message } = (await req.json().catch(() => ({}))) as { phone?: string; message?: string };
   if (!phone || !message?.trim()) return NextResponse.json({ error: "phone and message are required" }, { status: 400 });
+
+  // "/clear" from the phone demo: start this customer's chat over (Bookie forgets them too, bookings stay).
+  if (isClearCommand(message)) {
+    const { data: existing } = await supabase().from("customers").select("id").eq("phone", phone.replace(/[^\d]/g, "")).maybeSingle();
+    if (existing) await clearCustomerChat([existing.id]);
+    return NextResponse.json({ reply: null, cleared: true });
+  }
 
   const customer = await getOrCreateCustomer(phone);
   if ((await getChatMode(customer.id)) === "human") {

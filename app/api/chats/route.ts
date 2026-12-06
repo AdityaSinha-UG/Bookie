@@ -1,5 +1,5 @@
 // app/api/chats/route.ts
-// GET -> customers with a conversation, newest first, with their last message and whether Bookie is paused.
+// GET -> customers with a conversation (plus ones you added that haven't chatted yet), newest first, with their last message and whether Bookie is paused.
 import { NextResponse } from "next/server";
 import { withErrors } from "@/lib/apiErrors";
 import { hasV6Columns } from "@/lib/dbUpgrade";
@@ -16,7 +16,13 @@ async function handleGET() {
   const last = new Map<string, { role: string; content: string; created_at: string }>();
   for (const m of recent ?? []) if (!last.has(m.customer_id)) last.set(m.customer_id, m);
   const scope = await customerScope(current.id);
-  const ids = [...last.keys()].filter((id) => scope.canSee(id)).slice(0, 80);
+  // Customers you added by hand (or whose chat you cleared) show up even before the first message.
+  const { data: quiet } = await db.from("customers").select("id, created_at").contains("preferences", { operators: [current.id] }).order("created_at", { ascending: false }).limit(80);
+  for (const c of quiet ?? []) if (!last.has(c.id)) last.set(c.id, { role: "system", content: "No messages yet. Say hi 👋", created_at: c.created_at });
+  const ids = [...last.keys()]
+    .filter((id) => scope.canSee(id))
+    .sort((a, b) => Date.parse(last.get(b)!.created_at) - Date.parse(last.get(a)!.created_at))
+    .slice(0, 80);
   if (!ids.length) return NextResponse.json({ chats: [] });
 
   const [{ data: customers }, { data: states }, { data: open }] = await Promise.all([
